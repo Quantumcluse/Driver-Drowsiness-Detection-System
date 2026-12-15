@@ -1,0 +1,119 @@
+{
+ "test": "Two-sided Wilcoxon signed-rank on per-subject accuracy (n = 11), Holm-adjusted",
+ "reference_model": "svm_rbf",
+ "versus_best": [
+  {
+   "model": "logistic_regression",
+   "mean_difference": 0.022941543134149353,
+   "subjects_better": 6,
+   "p_value": 0.375,
+   "p_holm": 1.0
+  },
+  {
+   "model": "random_forest",
+   "mean_difference": 0.01843145389012417,
+   "subjects_better": 7,
+   "p_value": 0.7001953125,
+   "p_holm": 1.0
+  },
+  {
+   "model": "xgboost",
+   "mean_difference": 0.022389803570598985,
+   "subjects_better": 7,
+   "p_value": 0.7001953125,
+   "p_holm": 1.0
+  },
+  {
+   "model": "cnn1d",
+   "mean_difference": 0.05295793726034791,
+   "subjects_better": 8,
+   "p_value": 0.240234375,
+   "p_holm": 1.0
+  },
+  {
+   "model": "cnn_lstm",
+   "mean_difference": 0.09148396826847312,
+   "subjects_better": 9,
+   "p_value": 0.013671875,
+   "p_holm": 0.08203125
+  },
+  {
+   "model": "eegnet",
+   "mean_difference": 0.025537180737604016,
+   "subjects_better": 5,
+   "p_value": 0.6953125,
+   "p_holm": 1.0
+  }
+ ],
+ "leakage_gap": [
+  {
+   "model": "logistic_regression",
+   "window_kfold": 0.8618349374431279,
+   "loso": 0.7092310867528024,
+   "gap": 0.15260385069032545,
+   "p_value": 0.0009765625,
+   "p_holm": 0.0068359375
+  },
+  {
+   "model": "svm_rbf",
+   "window_kfold": 0.8919361361135597,
+   "loso": 0.7321726298869518,
+   "gap": 0.15976350622660795,
+   "p_value": 0.0009765625,
+   "p_holm": 0.0068359375
+  },
+  {
+   "model": "random_forest",
+   "window_kfold": 0.8359184013903743,
+   "loso": 0.7137411759968275,
+   "gap": 0.12217722539354686,
+   "p_value": 0.0009765625,
+   "p_holm": 0.0068359375
+  },
+  {
+   "model": "xgboost",
+   "window_kfold": 0.8644178354818323,
+   "loso": 0.7097828263163527,
+   "gap": 0.1546350091654796,
+   "p_value": 0.0009765625,
+   "p_holm": 0.0068359375
+  },
+  {
+   "model": "cnn1d",
+   "window_kfold": 0.8045466622214165,
+   "loso": 0.6792146926266038,
+   "gap": 0.12533196959481277,
+   "p_value": 0.0009765625,
+   "p_holm": 0.0068359375
+  },
+  {
+   "model": "cnn_lstm",
+   "window_kfold": 0.804864539046211,
+   "loso": 0.6406886616184786,
+   "gap": 0.1641758774277325,
+   "p_value": 0.0009765625,
+   "p_holm": 0.0068359375
+  },
+  {
+   "model": "eegnet",
+   "window_kfold": 0.8500641153701086,
+   "loso": 0.7066354491493477,
+   "gap": 0.14342866622076098,
+   "p_value": 0.0009765625,
+   "p_holm": 0.0068359375
+  }
+ ],
+ "provenance": {
+  "created": "2026-12-15T18:51:03+00:00",
+  "config_hash": "953fa7a0c794",
+  "git_commit": "25ad6e3",
+  "python": "3.12.10",
+  "packages": {
+   "numpy": "2.5.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.10.0",
+   "xgboost": "3.4.1",
+   "torch": "2.15.0+cpu"
+  }
+ }
+}
