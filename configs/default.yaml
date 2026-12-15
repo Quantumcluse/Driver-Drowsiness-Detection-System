@@ -1,0 +1,66 @@
+# Single source of truth for the V2 pipeline. Every saved result embeds a copy of
+# this file plus its hash, so a number can be traced to the settings behind it.
+seed: 42
+
+dataset:
+  path: data/raw/dataset.mat
+  url: https://ndownloader.figshare.com/files/30707285
+  md5: ead0e57bc91cc09630db55129dc98964
+  sfreq: 128
+
+# Fixed before any V2 result was computed. Alternatives are reported separately
+# in the ablation study and never used to pick the headline configuration.
+preprocessing:
+  detrend: true          # remove each window's per-channel mean and linear trend
+  bandpass: [1.0, 45.0]  # Hz, zero-phase Butterworth; null disables
+  filter_order: 4
+  reference: none        # none | car (common average reference)
+
+features:
+  set: v2                # v2 | v1 (the original 270 features)
+  welch_segment: 128     # samples: 1 s segments give 1 Hz resolution, 5 averages
+  bands:                 # half-open [low, high), so no bin is counted twice
+    delta: [1, 4]        # source data is high-passed at 1 Hz
+    theta: [4, 8]
+    alpha: [8, 12]
+    beta: [12, 30]
+    gamma: [30, 45]      # scalp gamma is largely muscle activity (EMG)
+
+protocols:
+  loso:
+    repeats: {default: 1, stochastic: 3}
+  group_kfold:
+    folds: 5
+    repeats: {default: 3, stochastic: 3}
+  window_kfold:
+    folds: 5
+    repeats: {default: 3, stochastic: 3}
+  loso_subject_norm:
+    repeats: {default: 1, stochastic: 1}
+
+tuning:
+  inner_folds: 4
+  scoring: roc_auc
+
+models:
+  logistic_regression:
+    grid: {select__k: [60, all], clf__C: [0.0001, 0.001, 0.01, 0.1]}
+  svm_rbf:
+    grid: {select__k: [60, all], clf__C: [0.03, 0.1, 0.3, 1.0, 3.0]}
+  random_forest:
+    params: {n_estimators: 300}
+    grid: {clf__min_samples_leaf: [2, 8, 20]}
+  xgboost:
+    params: {learning_rate: 0.05, subsample: 0.8, colsample_bytree: 0.3, min_child_weight: 5, max_bin: 64}
+    grid: {clf__max_depth: [2, 4], clf__n_estimators: [150, 300]}
+  cnn1d: &deep
+    max_epochs: 40
+    patience: 8
+    batch_size: 64
+    lr: 0.001
+    weight_decay: 0.01
+    val_subjects: 2      # subjects held out of training for early stopping
+  cnn_lstm: *deep
+  eegnet: *deep
+
+bootstrap_samples: 2000

@@ -1,3 +1,4 @@
+# For the V1 notebook only. V2 installs from pyproject.toml (see README.md).
 numpy
 pandas
 scipy

@@ -1,0 +1,47 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "drowsiness"
+version = "2.0.0"
+description = "Subject-independent evaluation and explanation of EEG drowsiness classifiers"
+requires-python = ">=3.11"
+dependencies = [
+  "numpy>=2.0",
+  "pandas>=2.2",
+  "scipy>=1.14",
+  "scikit-learn>=1.6,<1.14",
+  "xgboost>=2.1",
+  "torch>=2.4",
+  "pyyaml>=6.0",
+  "joblib>=1.4",
+  "fastapi>=0.115",
+  "uvicorn>=0.30",
+  "python-multipart>=0.0.9",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=8", "pytest-cov", "httpx>=0.27", "ruff>=0.6", "mypy>=1.11"]
+
+[project.scripts]
+drowsiness = "drowsiness.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.ruff]
+line-length = 100
+src = ["src", "tests"]
+extend-exclude = ["notebooks"]
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B"]
+
+[tool.mypy]
+ignore_missing_imports = true
+files = ["src/drowsiness"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+markers = ["rawdata: needs data/raw/dataset.mat (run `drowsiness download`)"]

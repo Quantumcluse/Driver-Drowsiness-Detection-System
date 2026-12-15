@@ -1,0 +1,157 @@
+{
+ "split": {
+  "n_train": 1617,
+  "n_test": 405,
+  "seed": 42,
+  "subjects_in_both": 11
+ },
+ "models": {
+  "xgboost": {
+   "published_accuracy": 0.8617,
+   "holdout_accuracy": 0.8617283950617284,
+   "holdout_macro_f1": 0.8617073170731707,
+   "holdout_confusion": [
+    [
+     172,
+     31
+    ],
+    [
+     25,
+     177
+    ]
+   ],
+   "loso_accuracy_mean": 0.7117330209099274,
+   "loso_accuracy_std": 0.09718904225038615,
+   "loso_accuracy_per_subject": [
+    0.8617,
+    0.6136,
+    0.68,
+    0.7027,
+    0.7768,
+    0.7289,
+    0.6569,
+    0.6667,
+    0.8471,
+    0.7593,
+    0.5354
+   ]
+  },
+  "random_forest": {
+   "published_accuracy": 0.8395,
+   "holdout_accuracy": 0.8395061728395061,
+   "holdout_macro_f1": 0.8393651491020924,
+   "holdout_confusion": [
+    [
+     176,
+     27
+    ],
+    [
+     38,
+     164
+    ]
+   ],
+   "loso_accuracy_mean": 0.7242875141359771,
+   "loso_accuracy_std": 0.09357154849914931,
+   "loso_accuracy_per_subject": [
+    0.8404,
+    0.6061,
+    0.7,
+    0.723,
+    0.7679,
+    0.6807,
+    0.6569,
+    0.6856,
+    0.8949,
+    0.8056,
+    0.6062
+   ]
+  },
+  "svm_rbf": {
+   "published_accuracy": 0.8123,
+   "holdout_accuracy": 0.8123456790123457,
+   "holdout_macro_f1": 0.8120879120879121,
+   "holdout_confusion": [
+    [
+     172,
+     31
+    ],
+    [
+     45,
+     157
+    ]
+   ],
+   "loso_accuracy_mean": 0.6649249442346783,
+   "loso_accuracy_std": 0.14950549371620225,
+   "loso_accuracy_per_subject": [
+    0.6702,
+    0.2955,
+    0.64,
+    0.75,
+    0.7455,
+    0.7108,
+    0.6275,
+    0.6591,
+    0.9045,
+    0.7315,
+    0.5796
+   ]
+  },
+  "logistic_regression": {
+   "published_accuracy": 0.6815,
+   "holdout_accuracy": 0.7086419753086419,
+   "holdout_macro_f1": 0.6971175784616945,
+   "holdout_confusion": [
+    [
+     104,
+     99
+    ],
+    [
+     19,
+     183
+    ]
+   ],
+   "loso_accuracy_mean": 0.6038080620606341,
+   "loso_accuracy_std": 0.18633504676454635,
+   "loso_accuracy_per_subject": [
+    0.4309,
+    0.1591,
+    0.7467,
+    0.5676,
+    0.6652,
+    0.5964,
+    0.6569,
+    0.7955,
+    0.742,
+    0.7685,
+    0.5133
+   ]
+  }
+ },
+ "xgboost_20_random_splits": {
+  "mean": 0.8555555555555555,
+  "std": 0.01940069027494686,
+  "min": 0.8246913580246914,
+  "max": 0.8987654320987655
+ },
+ "shipped_pickle": {
+  "holdout_accuracy": 0.8617283950617284,
+  "train_accuracy": 1.0
+ },
+ "subject_identification": {
+  "accuracy": 0.8565776458951533,
+  "majority_baseline": 0.1552917903066271
+ },
+ "provenance": {
+  "created": "2026-12-15T16:07:40+00:00",
+  "config_hash": "f2d3cb807e31",
+  "git_commit": "57393e3",
+  "python": "3.12.10",
+  "packages": {
+   "numpy": "2.5.5",
+   "scipy": "1.18.1",
+   "scikit-learn": "1.10.0",
+   "xgboost": "3.4.1",
+   "torch": "2.15.0+cpu"
+  }
+ }
+}
