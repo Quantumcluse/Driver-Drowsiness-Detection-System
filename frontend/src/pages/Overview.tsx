@@ -68,7 +68,7 @@ function Hero() {
                   <b>{pct(m.holdout_accuracy, 0)}</b>
                   <span>original XGBoost, tested on people it already knew</span>
                 </div>
-                <svg width="44" height="16" aria-hidden>
+                <svg viewBox="0 0 44 16" width="44" height="16" aria-hidden>
                   <path d="M0 8h40M34 2l7 6-7 6" fill="none" stroke={C.ink3} strokeWidth="1.5" />
                 </svg>
                 <div>

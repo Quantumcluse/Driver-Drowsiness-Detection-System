@@ -21,6 +21,7 @@ interface Props {
 
 const LEFT = 42;
 const BOTTOM = 24;
+const TOP = 12;
 
 /** Stacked EEG traces. Drag across the plot to zoom in time. */
 export function Waveform(props: Props) {
@@ -29,7 +30,7 @@ export function Waveform(props: Props) {
   const [drag, setDrag] = useState<number | null>(null);
   const { channels, range, rowHeight, sfreq } = props;
   const plot = width - LEFT - 8;
-  const height = channels.length * rowHeight + BOTTOM;
+  const height = TOP + channels.length * rowHeight + BOTTOM;
   const x = (t: number) => LEFT + ((t - range[0]) / (range[1] - range[0])) * plot;
   const time = (clientX: number, box: DOMRect) =>
     range[0] + Math.min(1, Math.max(0, (clientX - box.left - LEFT) / plot)) * (range[1] - range[0]);
@@ -39,7 +40,7 @@ export function Waveform(props: Props) {
   const path = (trace: number[], row: number) =>
     line<number>(
       (_, i) => x((first + i) / sfreq),
-      (v) => (row + 0.5) * rowHeight - (v / props.gain) * rowHeight,
+      (v) => TOP + (row + 0.5) * rowHeight - (v / props.gain) * rowHeight,
     )(trace.slice(first, last + 1)) ?? "";
 
   const move = (e: MouseEvent<SVGRectElement>) => {
@@ -49,7 +50,7 @@ export function Waveform(props: Props) {
     const i = Math.min(last, Math.max(first, Math.round(t * sfreq)));
     const row = Math.min(
       channels.length - 1,
-      Math.max(0, Math.floor((e.clientY - box.top) / rowHeight)),
+      Math.max(0, Math.floor((e.clientY - box.top - TOP) / rowHeight)),
     );
     showTip(
       e,
@@ -103,7 +104,7 @@ export function Waveform(props: Props) {
           </g>
         ))}
         {channels.map((c, row) => (
-          <text key={c} className="tick" x={LEFT - 10} y={(row + 0.5) * rowHeight} dy="0.32em" textAnchor="end">
+          <text key={c} className="tick" x={LEFT - 10} y={TOP + (row + 0.5) * rowHeight} dy="0.32em" textAnchor="end">
             {c}
           </text>
         ))}
