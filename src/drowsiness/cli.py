@@ -89,10 +89,9 @@ def main(argv: list[str] | None = None) -> int:
 
         run_ablation(ds, config)
     elif args.command == "explain":
-        from drowsiness.explain import explain_model
+        from drowsiness.explain import explain_models
 
-        for model in args.models:
-            explain_model(model, ds, config)
+        explain_models(args.models, ds, config)
     return 0
 
 

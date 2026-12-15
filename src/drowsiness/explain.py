@@ -62,34 +62,52 @@ def _summary(drops: np.ndarray) -> dict[str, float]:
     return {"mean": float(drops.mean()), "std": float(drops.std(ddof=1))}
 
 
-def swap_importance(name: str, ds: EEGDataset, config: Config) -> dict[str, Any]:
-    """Loss of within-subject ROC-AUC when a band or channel is swapped between windows."""
+def swap_importance(names: list[str], ds: EEGDataset, config: Config) -> dict[str, dict[str, Any]]:
+    """Loss of within-subject ROC-AUC when a band or channel is swapped between windows.
+
+    Every model sees exactly the same swaps, and features are computed once per swap.
+    """
     bands, sfreq = config["features"]["bands"], config["dataset"]["sfreq"]
     subjects = np.unique(ds.subjects)
-    band_drop = np.zeros((len(subjects), len(bands)))
-    channel_drop = np.zeros((len(subjects), len(CHANNELS)))
+    drops = {n: np.zeros((len(subjects), len(bands) + len(CHANNELS))) for n in names}
     for i, s in enumerate(subjects):
-        model = Predictor.load(fold_model_path(name, s))
+        classifiers = {n: Predictor.load(fold_model_path(n, s)).classifier for n in names}
         X, y = ds.X[ds.subjects == s], ds.y[ds.subjects == s]
-        base = roc_auc_score(y, model.predict_proba(X))
+
+        def aucs(
+            windows: np.ndarray, fitted: dict[str, Any] = classifiers, labels: np.ndarray = y
+        ) -> dict[str, float]:
+            signals = preprocess(windows, config["preprocessing"], sfreq)
+            inputs = {
+                "signals": signals,
+                "features": extract(signals, config["features"], sfreq)[0],
+            }
+            return {
+                n: float(roc_auc_score(labels, c.predict_proba(inputs[c.input_kind])))
+                for n, c in fitted.items()
+            }
+
+        base = aucs(X)
         rng = np.random.default_rng(config["seed"] + i)
         for _ in range(N_SWAPS):
             donor = X[rng.permutation(len(X))]
-            for b, (lo, hi) in enumerate(bands.values()):
-                p = model.predict_proba(swap_band(X, donor, lo, hi, sfreq))
-                band_drop[i, b] += (base - roc_auc_score(y, p)) / N_SWAPS
+            swaps = [swap_band(X, donor, lo, hi, sfreq) for lo, hi in bands.values()]
             for c in range(len(CHANNELS)):
                 swapped = X.copy()
                 swapped[:, c] = donor[:, c]
-                p = model.predict_proba(swapped)
-                channel_drop[i, c] += (base - roc_auc_score(y, p)) / N_SWAPS
-        log.info("swap importance %s, subject %d done", name, s)
+                swaps.append(swapped)
+            for j, windows in enumerate(swaps):
+                for n, auc in aucs(windows).items():
+                    drops[n][i, j] += (base[n] - auc) / N_SWAPS
+        log.info("swap importance: subject %d done", s)
+    k = len(bands)
     return {
-        "metric": "Drop in within-subject ROC-AUC on held-out subjects",
-        "bands": [{"band": b, **_summary(band_drop[:, j])} for j, b in enumerate(bands)],
-        "channels": [
-            {"channel": c, **_summary(channel_drop[:, j])} for j, c in enumerate(CHANNELS)
-        ],
+        n: {
+            "metric": "Drop in within-subject ROC-AUC on held-out subjects",
+            "bands": [{"band": b, **_summary(d[:, j])} for j, b in enumerate(bands)],
+            "channels": [{"channel": c, **_summary(d[:, k + j])} for j, c in enumerate(CHANNELS)],
+        }
+        for n, d in drops.items()
     }
 
 
@@ -191,13 +209,14 @@ def class_contrast(ds: EEGDataset, config: Config) -> dict[str, Any]:
     }
 
 
-def explain_model(name: str, ds: EEGDataset, config: Config) -> dict[str, Any]:
-    result = {
-        "model": name,
-        "swap": swap_importance(name, ds, config),
-        "features": feature_importance(name, ds, config),
-        "provenance": provenance(config),
-    }
-    write_json(EXPLANATIONS / f"{name}.json", result)
+def explain_models(names: list[str], ds: EEGDataset, config: Config) -> None:
     write_json(EXPLANATIONS / "class_contrast.json", class_contrast(ds, config))
-    return result
+    swaps = swap_importance(names, ds, config)
+    for name in names:
+        result = {
+            "model": name,
+            "swap": swaps[name],
+            "features": feature_importance(name, ds, config),
+            "provenance": provenance(config),
+        }
+        write_json(EXPLANATIONS / f"{name}.json", result)
