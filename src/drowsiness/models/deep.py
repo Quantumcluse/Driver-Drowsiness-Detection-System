@@ -57,31 +57,43 @@ class CNNLSTM(nn.Module):
 
 
 class EEGNet(nn.Module):
-    """EEGNet-8,2: temporal filters, then spatial filters learned per temporal filter."""
+    """EEGNet-8,2 (Lawhern et al., 2018), with its two linear filters applied in swapped order.
+
+    The original runs f1 temporal filters over all 30 channels and then combines the
+    channels spatially. Both steps are linear, so doing the spatial step first gives the
+    same output with about 15x less convolution work, which matters without a GPU. The
+    batch norm between them only rescales each filter and is dropped as redundant.
+    """
 
     def __init__(self, f1: int = 8, depth: int = 2, kernel: int = 64, dropout: float = 0.5):
         super().__init__()
         f2 = f1 * depth
+        self.depth = depth
+        self.spatial = nn.Conv1d(N_CHANNELS, f2, 1, bias=False)
+        self.temporal = nn.Conv1d(1, f1, kernel, bias=False)  # each shared by `depth` outputs
+        self.pad = nn.ZeroPad1d(((kernel - 1) // 2, kernel // 2))
         self.net = nn.Sequential(
-            nn.Conv2d(1, f1, (1, kernel), padding="same", bias=False),
-            nn.BatchNorm2d(f1),
-            nn.Conv2d(f1, f2, (N_CHANNELS, 1), groups=f1, bias=False),
-            nn.BatchNorm2d(f2),
+            nn.BatchNorm1d(f2),
             nn.ELU(),
-            nn.AvgPool2d((1, 4)),
+            nn.AvgPool1d(4),
             nn.Dropout(dropout),
-            nn.Conv2d(f2, f2, (1, 16), padding="same", groups=f2, bias=False),
-            nn.Conv2d(f2, f2, 1, bias=False),
-            nn.BatchNorm2d(f2),
+            nn.ZeroPad1d((7, 8)),
+            nn.Conv1d(f2, f2, 16, groups=f2, bias=False),
+            nn.Conv1d(f2, f2, 1, bias=False),
+            nn.BatchNorm1d(f2),
             nn.ELU(),
-            nn.AvgPool2d((1, 8)),
+            nn.AvgPool1d(8),
             nn.Dropout(dropout),
             nn.Flatten(),
             nn.Linear(f2 * (N_SAMPLES // 32), 1),
         )
 
+    def filtered(self, x: torch.Tensor) -> torch.Tensor:
+        kernels = self.temporal.weight.repeat_interleave(self.depth, dim=0)
+        return nn.functional.conv1d(self.pad(self.spatial(x)), kernels, groups=len(kernels))
+
     def forward(self, x: torch.Tensor) -> torch.Tensor:
-        return self.net(x.unsqueeze(1)).squeeze(-1)
+        return self.net(self.filtered(x)).squeeze(-1)
 
 
 ARCHITECTURES: dict[str, type[nn.Module]] = {

@@ -4,6 +4,7 @@ import json
 import numpy as np
 import pandas as pd
 import pytest
+import torch
 
 from drowsiness.evaluation import runner
 from drowsiness.evaluation.metrics import (
@@ -20,6 +21,7 @@ from drowsiness.evaluation.splits import (
     outer_splits,
 )
 from drowsiness.models import registry
+from drowsiness.models.deep import EEGNet
 from drowsiness.models.registry import Predictor
 
 GROUPED = [p for p, v in PROTOCOLS.items() if v["subject_independent"]]
@@ -110,3 +112,15 @@ def test_experiment_round_trip(synthetic, fast_config, tmp_path, monkeypatch):
     saved["metrics"]["accuracy"] -= 0.01
     path.write_text(json.dumps(saved))
     assert runner.verify_results(), "a tampered metric must be detected"
+
+
+def test_eegnet_filter_order_is_equivalent():
+    """Spatial-then-temporal equals the published temporal-then-spatial order."""
+    torch.manual_seed(0)
+    net, x = EEGNet(), torch.randn(2, 30, 384)
+    temporal = torch.nn.functional.conv2d(
+        torch.nn.functional.pad(x.unsqueeze(1), (31, 32)), net.temporal.weight.unsqueeze(2)
+    )  # batch x 8 filters x 30 channels x time
+    spatial = net.spatial.weight.reshape(8, 2, 30)
+    expected = torch.einsum("bfct,fdc->bfdt", temporal, spatial).reshape(2, 16, 384)
+    torch.testing.assert_close(net.filtered(x), expected, rtol=1e-4, atol=1e-5)
