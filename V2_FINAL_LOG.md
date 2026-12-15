@@ -73,7 +73,7 @@ did not change the default configuration.
 
 - Predictions on dataset windows use the saved model that never saw that person. Tests check
   that they equal the saved evaluation predictions.
-- Uploads are validated for shape, missing values and scale. If an upload matches a dataset
+- Uploads are validated for shape, channel names, missing values and flat channels. If an upload matches a dataset
   window, the response says so.
 
 ## Milestone 5: frontend
