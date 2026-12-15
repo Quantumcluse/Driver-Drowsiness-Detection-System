@@ -21,7 +21,7 @@ interface Props {
 
 const LEFT = 42;
 const BOTTOM = 24;
-const TOP = 12;
+const TOP = 12; // room for peaks above the first row and below the last
 
 /** Stacked EEG traces. Drag across the plot to zoom in time. */
 export function Waveform(props: Props) {
@@ -30,7 +30,7 @@ export function Waveform(props: Props) {
   const [drag, setDrag] = useState<number | null>(null);
   const { channels, range, rowHeight, sfreq } = props;
   const plot = width - LEFT - 8;
-  const height = TOP + channels.length * rowHeight + BOTTOM;
+  const height = 2 * TOP + channels.length * rowHeight + BOTTOM;
   const x = (t: number) => LEFT + ((t - range[0]) / (range[1] - range[0])) * plot;
   const time = (clientX: number, box: DOMRect) =>
     range[0] + Math.min(1, Math.max(0, (clientX - box.left - LEFT) / plot)) * (range[1] - range[0]);

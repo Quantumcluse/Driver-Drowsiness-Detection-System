@@ -164,7 +164,7 @@ await test("prediction from the dataset equals the saved held-out value", async 
   await panel(page, "Why XGBoost decided this").locator(".mark").first().waitFor();
   await page.locator(".probability").filter({ hasText: "EEGNet" }).click();
   await page.getByText("no exact breakdown").waitFor();
-  await page.getByRole("button", { name: "Random" }).click();
+  await page.getByRole("button", { name: "Random", exact: true }).click();
   await page.getByText("Choose a recording, then classify it.").waitFor();
 });
 

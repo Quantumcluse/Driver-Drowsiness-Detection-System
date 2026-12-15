@@ -102,9 +102,8 @@ def test_explanation_adds_up_to_the_model_output(needs_raw):
         total = e["baseline"] + e["remaining"] + sum(c["value"] for c in e["top"])
         by_channel = e["baseline"] + sum(e["by_channel"].values())
         assert total == pytest.approx(by_channel, abs=1e-5)
-        predictor = services._predictor(pred["model"], 5)
         x, _, subject = services.get_window(500)
-        assert subject == 5
+        predictor = services._predictor(pred["model"], subject)
         assert total == pytest.approx(
             predictor.classifier.decision(predictor.prepare(x[None]))[0], abs=1e-3
         )

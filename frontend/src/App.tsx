@@ -43,6 +43,10 @@ export function App() {
   useEffect(() => {
     document.title = `${label} · Vigil`;
     hideTip();
+    // The menu scrolls sideways on small screens.
+    const link = document.querySelector<HTMLElement>("nav [aria-current]");
+    const list = link?.closest("ul");
+    if (link && list) list.scrollLeft = link.offsetLeft - list.offsetLeft - 16;
   }, [label]);
   return (
     <>
