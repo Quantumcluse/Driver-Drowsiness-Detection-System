@@ -8,7 +8,7 @@
  * Uses the installed Chrome or Edge; set BROWSER=msedge to choose Edge.
  */
 import assert from "node:assert/strict";
-import { mkdirSync, readFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync } from "node:fs";
 import { dirname, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { chromium } from "playwright-core";
@@ -76,6 +76,10 @@ await test("laboratory table matches the saved files for every protocol", async 
     await page.getByRole("radio", { name: label, exact: true }).check();
     for (const m of models) {
       const row = page.locator("table.data tbody tr").filter({ hasText: m.name });
+      if (!existsSync(resolve(ROOT, `artifacts/results/${protocol}/${m.id}/result.json`))) {
+        assert.equal(await row.count(), 0, `${protocol}/${m.id} was not run but is shown`);
+        continue;
+      }
       const { metrics } = result(protocol, m.id);
       const cells = await row.locator("td").allTextContents();
       assert.deepEqual(

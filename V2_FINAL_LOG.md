@@ -35,3 +35,9 @@ work from real signals.
 - *Platt calibration* is fitted on inner out-of-fold scores, grouped by subject.
 - *EEGNet was the only model added.* It is built for small cross-subject EEG data. The V1
   CNN has about 395,000 weights for about 1,600 training windows.
+
+## Milestone 2: experiments
+
+- *Grouped 5-fold was not run for the three neural networks.* This was agreed during the
+  run to save CPU time. It is a secondary check on the LOSO result, which all seven models
+  have. The four feature-based models have it, and the interface shows "not run" for the rest.
