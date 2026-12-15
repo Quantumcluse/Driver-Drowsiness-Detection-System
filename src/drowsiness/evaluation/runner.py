@@ -104,6 +104,7 @@ def run_experiment(protocol: str, model: str, ds: EEGDataset, config: Config) ->
     if protocol == "loso_subject_norm":
         inputs = subject_standardise(inputs, ds.subjects)
     data = inputs["signals" if card.family == "deep" else "features"]
+    del inputs  # the unused representation can be hundreds of megabytes
 
     rows, folds = [], []
     for repeat in range(reps):

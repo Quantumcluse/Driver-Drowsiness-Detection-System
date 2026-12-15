@@ -6,7 +6,7 @@ import argparse
 import logging
 import sys
 
-from drowsiness.config import load_config
+from drowsiness.config import RESULTS, load_config
 from drowsiness.evaluation.splits import PROTOCOLS
 from drowsiness.models.registry import CARDS
 
@@ -20,6 +20,7 @@ def build_parser() -> argparse.ArgumentParser:
     sub.add_parser("legacy", help="reproduce the V1 result and test its validity")
     run = sub.add_parser("run", help="run evaluation experiments")
     run.add_argument("--protocol", nargs="+", default=["loso"], choices=list(PROTOCOLS))
+    run.add_argument("--resume", action="store_true", help="skip results that are already saved")
     sub.add_parser("ablation", help="compare preprocessing and feature choices under LOSO")
     sub.add_parser("compare", help="paired significance tests across subjects")
     final = sub.add_parser("train-final", help="fit models on all subjects")
@@ -73,6 +74,8 @@ def main(argv: list[str] | None = None) -> int:
 
         for protocol in args.protocol:
             for model in args.models:
+                if args.resume and (RESULTS / protocol / model / "result.json").exists():
+                    continue
                 m = run_experiment(protocol, model, ds, config)["metrics"]
                 print(
                     f"{protocol:18s} {model:20s} acc={m['accuracy']:.4f} "
