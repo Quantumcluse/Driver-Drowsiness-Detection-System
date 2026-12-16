@@ -41,7 +41,7 @@ export function App() {
   const active = PAGES[route] ? route : "overview";
   const { label, view: View } = PAGES[active];
   useEffect(() => {
-    document.title = `${label} · Vigil`;
+    document.title = `${label} · Inion`;
     hideTip();
     // The menu scrolls sideways on small screens.
     const link = document.querySelector<HTMLElement>("nav [aria-current]");
@@ -74,7 +74,7 @@ export function App() {
               />
             </svg>
             <span>
-              Vigil
+              Inion
               <small>EEG research</small>
             </span>
           </a>
