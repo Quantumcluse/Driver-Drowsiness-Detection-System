@@ -1,24 +1,57 @@
 # Driver drowsiness detection from EEG
 
-Classifies three seconds of brain activity as **alert** or **drowsy**, and measures how well
-that works on people the model has never seen. It includes a tested Python package, seven
-models, explanations, an API and an interactive research interface.
+An EEG research project that classifies three seconds of brain activity as **alert** or
+**drowsy**, and measures how well that works on people the model has never seen.
 
-![Overview page](screenshots/01-overview.png)
+It contains a tested Python pipeline, seven models, explainability experiments, an API and
+**Inion**, an interactive research interface. The name comes from the bony landmark at the back
+of the skull that is used to position EEG electrodes.
 
-**The main finding.** Version 1 of this project reported 86.2% accuracy. That number
-reproduces exactly, but every person was in both the training and the test data. Tested on
-unseen people, the same model scores 71.2%. All seven V2 models show the same drop, between
-12 and 16 points.
+![Inion overview page](screenshots/01-overview.png)
 
-This is an offline research demo. It is not a medical device or a driver safety system, has
-not been clinically validated, and does not read a live headset, webcam or vehicle.
+This is an offline research demo that uses stored recordings. It is not a medical device or a
+driver safety system, has not been clinically validated, and does not read a live headset,
+webcam or vehicle.
+
+## Project history
+
+| | V1: university project | V2: independent continuation |
+|---|---|---|
+| **Who** | [Quantumcluse](https://github.com/Quantumcluse) and **Maryum Zahra**, for a BS in Artificial Intelligence | Quantumcluse |
+| **Question** | Can EEG separate alert from drowsy? | Does that still work on someone new? |
+| **Features** | 270 per window | 450 per window |
+| **Models** | Four feature-based, two exploratory neural networks | Seven, all tested on unseen people |
+| **Testing** | One random 80/20 split of windows | Leave one person out, for all 11 people |
+| **Form** | One notebook | Python package, tests, API and web interface |
+
+1. **V1 reported 86.2% accuracy** with XGBoost. That number is real and reproduces exactly.
+2. **The test had a limitation.** Recordings from all 11 people were in both the training and the
+   test data, so the model had already seen everyone it was tested on.
+3. **On people it had never seen, the same V1 model scores 71.2%.**
+4. **V2 was built around that harder question.** All seven of its models show the same kind of
+   drop, between 12 and 16 points.
+
+**V2 is not more accurate than V1.** Its XGBoost scores 71.0% on unseen people, against 71.2% for
+V1. What V2 improves is the evaluation, reproducibility, analysis, explanations and application.
+
+V1's methods, results and limitations are preserved in [docs/V1.md](docs/V1.md). The technical
+audit that led to V2 is in [docs/AUDIT.md](docs/AUDIT.md). Everything below describes V2.
 
 ## Why EEG
 
 Cameras see drowsiness once it shows on the face. EEG records the brain activity itself,
 where drowsiness is associated with changes in slow rhythms such as theta and alpha. The
 cost is practical: it needs electrodes on the scalp, and signals differ a lot between people.
+
+## Two ways to test, two different answers
+
+- **Random windows (V1).** All windows are shuffled and split. The same person ends up in both
+  training and test data. This measures performance on *more recordings from familiar people*.
+- **Leave-one-subject-out (V2).** Each person is held out completely. This measures performance
+  on *someone new*, which is what a driver would be.
+
+The difference matters because EEG is personal. A classifier given the V1 features can tell
+*which person* a window came from 85.7% of the time, and a random split lets a model use that.
 
 ## Results
 
@@ -42,15 +75,14 @@ training and test data, so this overstates performance. It is shown only for com
   across 11 people, Holm-adjusted p = 0.007).
 - **No model is a proven winner.** The SVM has the highest accuracy, but its lead over the
   others is not significant (smallest adjusted p = 0.08).
-- **V2 did not raise XGBoost's accuracy on new people** (71.0%, against 71.2% for V1). What
-  improved is the validity of the evaluation, calibration, explanations and reproducibility.
 - **Adapting to the person helps.** Standardising each person's features with their own
   unlabelled recording lifts the feature-based models to 76–77%. This is an optimistic
   bound, because it uses the person's whole session.
-- **Results vary a lot between people.** The SVM ranges from 64% to 84%.
+- **Results vary a lot between people.** The SVM ranges from 64% to 84%. The 95%
+  confidence interval for its pooled accuracy is 69% to 79%.
 
 For context, the dataset's author reports 73.2% for a CNN on the same leave-one-subject-out
-task. Every number here is recomputed from saved predictions by `drowsiness verify`.
+task. `drowsiness verify` recomputes the saved V2 metrics from the saved predictions.
 
 ## Dataset
 
@@ -84,9 +116,18 @@ data, such as scaling, is fitted on the training people only.
 **Features.** 15 per channel: log and relative power in five bands, slow/fast ratio, spectral
 entropy, Hjorth mobility and complexity, and kurtosis.
 
-**Evaluation.** Hyperparameters are tuned in an inner loop that also keeps people separate.
-Probabilities are calibrated on inner out-of-fold scores. The networks stop early on held-out
-*training* people. Confidence intervals resample people rather than windows.
+**Models.** Logistic regression, SVM (RBF), random forest and XGBoost use the features. The 1D CNN,
+CNN-LSTM and EEGNet use the filtered signal. The first two networks are PyTorch ports of the V1
+architectures, and EEGNet was added because it is designed for small EEG datasets.
+
+**Evaluation.** The feature-based models are tuned in an inner loop that also keeps people
+separate. The networks use fixed settings and stop early on held-out *training* people. Confidence
+intervals resample people rather than windows. Models are compared with paired Wilcoxon tests,
+adjusted for multiple comparisons.
+
+**Calibration.** The four feature-based models output calibrated probabilities, using Platt scaling
+on inner out-of-fold scores. The three neural networks are **not calibrated**, so read their
+percentages as scores, not as probabilities.
 
 | Protocol | Question it answers |
 |---|---|
@@ -95,15 +136,42 @@ Probabilities are calibrated on inner out-of-fold scores. The networks stop earl
 | `loso_subject_norm` | How much could adapting to each person help? |
 | `window_kfold` | How much does a random split inflate the result? |
 
-**Explanations.** Swap importance replaces one band or channel with the same signal from
-another window of the same person, and measures the loss in ROC-AUC on people the model has
-not seen. XGBoost and logistic regression also have exact per-prediction contributions.
-These show what a model relies on, not what causes drowsiness.
+**Explanations.** The first three saved analyses use people the model has not seen. Impurity
+importance comes from the trained forests themselves.
+
+| Method | Models | What it shows |
+|---|---|---|
+| Swap importance | All seven | Loss in ROC-AUC when one frequency band or electrode is replaced with the same signal from another window of the same person |
+| SHAP (TreeSHAP) | **XGBoost only** | Contribution of each feature to each prediction |
+| Coefficient × feature value | Logistic regression | The same kind of breakdown, taken directly from the linear model |
+| Impurity importance | Random forest | Overall feature ranking, without direction |
+
+The SVM and the neural networks have swap importance only. These methods show what a model relies
+on, not what causes drowsiness.
 
 **Models rely on the slower rhythms.** Swapping alpha costs 0.09 to 0.13 ROC-AUC in every
 model. Theta matters about as much in the feature-based models (0.11 to 0.13) and less in the
 networks. Swapping beta or gamma costs almost nothing. No single electrode matters much, because
 neighbouring electrodes carry similar signals.
+
+## Application
+
+| Layer | Built with |
+|---|---|
+| Signal processing and models | Python, NumPy, SciPy, pandas, scikit-learn, XGBoost, PyTorch |
+| API | FastAPI and Uvicorn, serving saved results and classifying single windows |
+| Interface | React, TypeScript, Vite, and SVG charts using D3 scales and shapes |
+| Checks | pytest, Ruff, mypy, Playwright |
+
+Results are read from saved files, not recomputed in the browser. A window from the dataset is
+classified by models trained without that person. An uploaded CSV must have 384 rows and 30
+channels in microvolts, and is classified by models trained on all 11 people.
+
+| | |
+|---|---|
+| ![Signal explorer](screenshots/02-signal-explorer.png) **Signal explorer.** Stored recordings, filters and scalp maps | ![Model laboratory](screenshots/03-model-laboratory.png) **Model laboratory.** Metrics, curves and confusion matrices |
+| ![Explainability](screenshots/04-explainability.png) **Explainability.** Bands, electrodes and features | ![Prediction](screenshots/05-prediction.png) **Prediction.** Classify a held-out window or a CSV |
+| ![Experiments](screenshots/06-experiments.png) **Experiments.** Every saved run, the ablation, significance tests and the V1 reproduction | |
 
 ## Run it
 
@@ -155,13 +223,6 @@ mypy
 cd frontend; npm run e2e       # needs the server running, and Chrome
 ```
 
-## Interface
-
-| | |
-|---|---|
-| ![Signal explorer](screenshots/02-signal-explorer.png) **Signal explorer.** Real recordings, filters and scalp maps | ![Model laboratory](screenshots/03-model-laboratory.png) **Model laboratory.** Metrics, curves and confusion matrices |
-| ![Explainability](screenshots/04-explainability.png) **Explainability.** Bands, channels and features | ![Prediction](screenshots/05-prediction.png) **Prediction.** Classify a held-out window or a CSV |
-
 ## Repository layout
 
 ```
@@ -170,13 +231,13 @@ src/drowsiness/     data, signal processing, features, models, evaluation, API
 frontend/           React and TypeScript interface, browser tests
 tests/              unit, integration and API tests
 artifacts/          saved results, predictions, models and explanations
-docs/AUDIT.md       what was wrong with V1, and how that was checked
+screenshots/        images of the interface
+docs/V1.md          the original university project
+docs/AUDIT.md       technical audit of V1, and how it was checked
 V2_FINAL_LOG.md     decisions made during development
-notebooks/          V1, kept for reference and superseded
+notebooks/          V1 notebook, kept as it was
 data/ models/       V1 feature table and model, still used to reproduce the V1 result
 ```
-
-The V1 notebook is superseded. `docs/AUDIT.md` explains what was wrong with it.
 
 ## Limitations
 
@@ -189,3 +250,9 @@ The V1 notebook is superseded. `docs/AUDIT.md` explains what was wrong with it.
 
 **Next steps:** more people and sessions, testing on a second dataset, and adaptation that
 needs only a short calibration recording.
+
+## Credits
+
+- **V1** was developed with **Maryum Zahra** as a university project.
+- **V2** is an independent continuation by [Quantumcluse](https://github.com/Quantumcluse).
+- The dataset was published by Jian Cui, from recordings by Cao et al. (2019).
