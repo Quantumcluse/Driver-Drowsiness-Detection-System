@@ -1,5 +1,8 @@
 # Technical audit of V1
 
+V1 was a university project developed with Maryum Zahra. Its methods and results are described in
+[V1.md](V1.md). This audit was written at the start of V2, the independent continuation.
+
 Audited at commit `57393e3`. Every number below was measured on this repository; the
 evidence is in `artifacts/results/legacy_v1.json` and can be regenerated with
 `drowsiness legacy`.
@@ -111,7 +114,7 @@ src/drowsiness/
   signal.py, features.py  stateless per-window processing
   models/                 classical pipelines, PyTorch networks, saved bundles
   evaluation/             splits, metrics, runner, V1 reproduction, ablation, tests
-  explain.py              SHAP and signal-domain permutation importance
+  explain.py              band and channel swap importance, SHAP for XGBoost
   api/                    FastAPI, reads artifacts and runs inference
 frontend/                 React + TypeScript
 artifacts/                results with predictions, models, explanations
