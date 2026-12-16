@@ -89,7 +89,7 @@ al. (2021) report 73.2% for their single-channel CNN and 69.3% for an SVM.
 1. **The neural networks were early-stopped on the test set.** `validation_data` was
    the test split with `restore_best_weights=True`, so test labels chose the epoch. The
    reported CNN (80.0%) and CNN-LSTM (84.2%) accuracies are biased upwards.
-2. **The report describes work that is not in the code.** It claims band-pass filtering,
+2. **The V1 report (since removed from the repository) describes work that is not in the code.** It claims band-pass filtering,
    artifact removal, 2–5 s epoching, 128–256 Hz sampling and cross-validation. The
    notebook does none of these. Filtering and artifact removal were done by the dataset
    authors, and every window is 3 s at 128 Hz.

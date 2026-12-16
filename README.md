@@ -172,12 +172,11 @@ tests/              unit, integration and API tests
 artifacts/          saved results, predictions, models and explanations
 docs/AUDIT.md       what was wrong with V1, and how that was checked
 V2_FINAL_LOG.md     decisions made during development
-notebooks/ reports/ V1, kept for reference and superseded
+notebooks/          V1, kept for reference and superseded
 data/ models/       V1 feature table and model, still used to reproduce the V1 result
 ```
 
-The V1 report describes filtering, artifact removal and cross-validation that its code did
-not perform. Use this README and `docs/AUDIT.md` instead.
+The V1 notebook is superseded. `docs/AUDIT.md` explains what was wrong with it.
 
 ## Limitations
 
